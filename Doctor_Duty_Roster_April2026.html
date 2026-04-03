@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Doctor Duty Roster – April 2026</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; color: #222; }
+
+header { background: linear-gradient(135deg,#1a3a6b,#2f5faf); color:white; padding:16px 24px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+header h1 { font-size:1.3rem; font-weight:700; }
+header p  { font-size:0.82rem; opacity:0.85; margin-top:3px; }
+.btn { padding:7px 16px; border:none; border-radius:6px; cursor:pointer; font-size:0.82rem; font-weight:600; transition:opacity .2s; }
+.btn:hover { opacity:0.85; }
+.btn-print { background:#fff; color:#1a3a6b; }
+
+.tabs { display:flex; background:#fff; border-bottom:2px solid #dde; padding:0 20px; gap:4px; overflow-x:auto; }
+.tab { padding:12px 18px; cursor:pointer; font-size:0.85rem; font-weight:600; border-bottom:3px solid transparent; color:#666; transition:all .2s; white-space:nowrap; }
+.tab.active { color:#1a3a6b; border-bottom-color:#1a3a6b; }
+.tab:hover  { color:#1a3a6b; }
+
+.panel { display:none; padding:16px 20px; }
+.panel.active { display:block; }
+
+/* ROTATION STRIP */
+.rotation-strip { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+.rot-doctor { background:#fff; border-radius:10px; padding:10px 14px; box-shadow:0 1px 4px rgba(0,0,0,.08); min-width:200px; }
+.rot-doctor h4 { font-size:0.76rem; color:#444; margin-bottom:6px; }
+.rot-blocks { display:flex; gap:3px; flex-wrap:wrap; }
+.rot-blk { border-radius:4px; padding:3px 7px; font-size:0.68rem; font-weight:700; color:#fff; white-space:nowrap; }
+
+/* FILTERS */
+.filters { display:flex; flex-wrap:wrap; gap:10px; align-items:center; background:#fff; border-radius:10px; padding:12px 16px; margin-bottom:14px; box-shadow:0 1px 4px rgba(0,0,0,.08); }
+.filters label { font-size:0.8rem; font-weight:600; color:#555; }
+.filters select { padding:5px 8px; border:1px solid #ccc; border-radius:6px; font-size:0.8rem; outline:none; }
+.filter-group { display:flex; align-items:center; gap:6px; }
+.btn-reset { background:#eef; color:#336; padding:5px 10px; font-size:0.76rem; }
+
+/* TABLE */
+.table-wrap { overflow-x:auto; border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,.1); }
+table { border-collapse:collapse; width:100%; min-width:820px; background:#fff; }
+th { background:#1a3a6b; color:#fff; padding:9px 7px; font-size:0.76rem; text-align:center; white-space:nowrap; position:sticky; top:0; z-index:2; }
+td { padding:6px 5px; font-size:0.76rem; text-align:center; border-bottom:1px solid #e8eaf0; vertical-align:middle; }
+tr:hover td { filter:brightness(0.96); }
+tr.weekend td { background:#fafaf3; }
+tr.ph-day td  { background:#fff0f3 !important; }
+
+/* Block background stripes */
+tr.blk0 td { background:#fffef5; }
+tr.blk1 td { background:#f5f8ff; }
+tr.blk2 td { background:#f5fff5; }
+tr.blk3 td { background:#fff5f8; }
+tr.blk4 td { background:#f8f5ff; }
+tr.blk5 td { background:#f5fffc; }
+tr.weekend.blk0 td,tr.weekend.blk1 td,tr.weekend.blk2 td,
+tr.weekend.blk3 td,tr.weekend.blk4 td,tr.weekend.blk5 td { background:#f5f5e8; }
+
+.date-cell { font-weight:700; white-space:nowrap; }
+.blk-cell { font-size:0.68rem; color:#999; }
+.off-cell  { font-size:0.7rem; color:#aaa; }
+.notes-cell { font-size:0.7rem; color:#c00; font-weight:600; }
+
+.shift-cell { border-radius:6px; padding:4px 5px; cursor:pointer; font-size:0.73rem; font-weight:600; line-height:1.3; transition:transform .12s,box-shadow .12s; display:inline-block; width:100%; }
+.shift-cell:hover { transform:scale(1.05); box-shadow:0 2px 6px rgba(0,0,0,.2); }
+.shift-cell.hl { outline:3px solid #ff6600; border-radius:6px; }
+.sc-C  { background:#FFD700; color:#333; }
+.sc-W  { background:#90EE90; color:#1a4a1a; }
+.sc-A1 { background:#ADD8E6; color:#1a3a6b; }
+.sc-A2 { background:#4169E1; color:#fff; }
+.sc-N  { background:#333; color:#fff; }
+.sc-X  { background:#FF6B6B; color:#fff; font-size:0.62rem; cursor:default; }
+
+.legend { display:flex; flex-wrap:wrap; gap:7px; margin-top:12px; background:#fff; border-radius:10px; padding:10px 14px; box-shadow:0 1px 4px rgba(0,0,0,.08); }
+.legend-item { display:flex; align-items:center; gap:4px; font-size:0.74rem; }
+.lswatch { width:14px; height:14px; border-radius:3px; flex-shrink:0; }
+
+/* FAIRNESS */
+.fairness-summary { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:10px; margin-bottom:16px; }
+.stat-box { background:#fff; border-radius:10px; padding:12px; box-shadow:0 1px 4px rgba(0,0,0,.08); text-align:center; }
+.stat-box .sv { font-size:1.7rem; font-weight:800; color:#1a3a6b; }
+.stat-box .sl { font-size:0.7rem; color:#777; margin-top:2px; }
+
+.fairness-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:14px; }
+.doc-card { background:#fff; border-radius:12px; padding:16px; box-shadow:0 2px 8px rgba(0,0,0,.08); }
+.doc-card h3 { font-size:0.9rem; color:#1a3a6b; margin-bottom:3px; border-bottom:2px solid #e0e6f0; padding-bottom:5px; }
+.doc-rot-info { font-size:0.7rem; color:#888; margin-bottom:10px; padding-top:3px; }
+.shift-bars { display:flex; flex-direction:column; gap:7px; }
+.bar-row { display:flex; align-items:center; gap:7px; }
+.bar-label { width:85px; font-size:0.72rem; font-weight:600; text-align:right; flex-shrink:0; }
+.bar-track { flex:1; background:#eee; border-radius:4px; height:15px; overflow:hidden; }
+.bar-fill { height:100%; border-radius:4px; transition:width .5s; }
+.bar-value { width:20px; font-size:0.72rem; font-weight:700; text-align:right; flex-shrink:0; }
+.bar-C{background:#FFD700;} .bar-W{background:#90EE90;} .bar-A1{background:#ADD8E6;} .bar-A2{background:#4169E1;} .bar-N{background:#333;}
+.total-row { margin-top:8px; font-size:0.78rem; font-weight:700; color:#333; text-align:right; border-top:1px solid #eee; padding-top:5px; }
+
+/* PERSONAL SCHEDULE */
+.doc-select-wrap { background:#fff; border-radius:10px; padding:14px 16px; margin-bottom:14px; box-shadow:0 1px 4px rgba(0,0,0,.08); display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.doc-select-wrap label { font-weight:600; font-size:0.84rem; }
+.doc-select-wrap select { padding:6px 10px; border:1px solid #ccc; border-radius:6px; font-size:0.82rem; }
+.personal-blocks { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+.p-blk { border-radius:8px; padding:8px 14px; font-size:0.75rem; font-weight:700; color:#fff; }
+.personal-table-wrap { overflow-x:auto; border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,.1); }
+.ptable { border-collapse:collapse; width:100%; min-width:400px; background:#fff; }
+.ptable th { background:#2f5faf; color:#fff; padding:8px; font-size:0.76rem; text-align:center; }
+.ptable td { padding:7px; font-size:0.76rem; text-align:center; border-bottom:1px solid #eee; }
+.ptable tr.p-off td { background:#f0f0f0; color:#aaa; }
+
+/* SWAP */
+.swap-form { background:#fff; border-radius:12px; padding:18px; box-shadow:0 2px 8px rgba(0,0,0,.08); margin-bottom:18px; }
+.swap-form h3 { font-size:0.95rem; color:#1a3a6b; margin-bottom:12px; }
+.form-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:10px; }
+.form-group { display:flex; flex-direction:column; gap:3px; }
+.form-group label { font-size:0.76rem; font-weight:600; color:#555; }
+.form-group input,.form-group select,.form-group textarea { padding:6px 9px; border:1px solid #ccc; border-radius:6px; font-size:0.8rem; outline:none; font-family:inherit; }
+.form-group input:focus,.form-group select:focus { border-color:#2f5faf; }
+.btn-sub { background:#1a3a6b; color:#fff; margin-top:12px; padding:8px 20px; }
+.swap-tbl-wrap { overflow-x:auto; border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,.1); }
+.swap-tbl { border-collapse:collapse; width:100%; min-width:560px; background:#fff; }
+.swap-tbl th { background:#8B0000; color:#fff; padding:9px 7px; font-size:0.76rem; text-align:center; }
+.swap-tbl td { padding:7px; font-size:0.76rem; text-align:center; border-bottom:1px solid #eee; }
+.empty-msg { color:#bbb; font-size:0.8rem; padding:18px; text-align:center; }
+
+.modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:1000; align-items:center; justify-content:center; }
+.modal-overlay.open { display:flex; }
+.modal { background:#fff; border-radius:14px; padding:22px; width:400px; max-width:94vw; box-shadow:0 8px 32px rgba(0,0,0,.25); }
+.modal h3 { font-size:0.95rem; color:#1a3a6b; margin-bottom:14px; }
+.modal .form-group { margin-bottom:9px; }
+.modal-btns { display:flex; gap:8px; justify-content:flex-end; margin-top:14px; }
+.btn-cancel { background:#eee; color:#333; }
+.btn-ok { background:#1a3a6b; color:#fff; }
+
+@media print {
+  header .header-right,.tabs,.filters,.rotation-strip,.legend,.doc-select-wrap,.personal-blocks { display:none!important; }
+  .panel { display:block!important; padding:0; }
+  #tab-personal,#tab-fairness,#tab-swaps { display:none!important; }
+  body { background:#fff; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🏥 Doctor Duty Roster — April 2026</h1>
+    <p>Full Block Rotation · Each shift type in consecutive 5-day blocks · 6 doctors</p>
+  </div>
+  <div style="display:flex;gap:8px">
+    <button class="btn btn-print" onclick="window.print()">🖨 Print</button>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab active"  onclick="showTab('roster',this)">📅 Monthly Roster</div>
+  <div class="tab"         onclick="showTab('personal',this)">👤 My Schedule</div>
+  <div class="tab"         onclick="showTab('fairness',this)">📊 Fairness</div>
+  <div class="tab"         onclick="showTab('swaps',this)">🔄 Swap Log</div>
+</div>
+
+<!-- ══ ROSTER ══ -->
+<div class="panel active" id="tab-roster">
+  <div class="rotation-strip" id="rotStrip"></div>
+
+  <div class="filters">
+    <div class="filter-group"><label>Doctor:</label>
+      <select id="fDoc" onchange="applyFilters()">
+        <option value="">All Doctors</option>
+        <option>DR SANDEEP</option><option>DR SHAHID AKTHAR</option>
+        <option>DR SHREYA HUGAR</option><option>DR VEERANNA G M</option>
+        <option>HARIPAL SINGH</option><option>SUDHA SHIVA NAIK</option>
+      </select>
+    </div>
+    <div class="filter-group"><label>Shift:</label>
+      <select id="fShift" onchange="applyFilters()">
+        <option value="">All Shifts</option>
+        <option value="C">CASUALTY (08–14)</option>
+        <option value="W">WARD ROUNDS (09–15)</option>
+        <option value="A1">A1 (14–20)</option>
+        <option value="A2">A2 (15–21)</option>
+        <option value="N">NIGHT (20–08)</option>
+      </select>
+    </div>
+    <div class="filter-group"><label>Block:</label>
+      <select id="fBlk" onchange="applyFilters()">
+        <option value="">All Blocks</option>
+        <option value="0">Block 0 — Apr 1–5</option>
+        <option value="1">Block 1 — Apr 6–10</option>
+        <option value="2">Block 2 — Apr 11–15</option>
+        <option value="3">Block 3 — Apr 16–20</option>
+        <option value="4">Block 4 — Apr 21–25</option>
+        <option value="5">Block 5 — Apr 26–30</option>
+      </select>
+    </div>
+    <button class="btn btn-reset" onclick="resetFilters()">✕ Reset</button>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>Date</th><th>Day</th><th>Blk</th>
+        <th>CASUALTY<br><small>08–14</small></th>
+        <th>WARD ROUNDS<br><small>09–15</small></th>
+        <th>A1<br><small>14–20</small></th>
+        <th>A2<br><small>15–21</small></th>
+        <th>NIGHT 🌙<br><small>20–08</small></th>
+        <th>Day Off</th><th>Notes</th>
+      </tr></thead>
+      <tbody id="rosterBody"></tbody>
+    </table>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="lswatch" style="background:#FFD700"></div>CASUALTY</div>
+    <div class="legend-item"><div class="lswatch" style="background:#90EE90"></div>WARD ROUNDS</div>
+    <div class="legend-item"><div class="lswatch" style="background:#ADD8E6"></div>A1</div>
+    <div class="legend-item"><div class="lswatch" style="background:#4169E1"></div>A2</div>
+    <div class="legend-item"><div class="lswatch" style="background:#333"></div>Night</div>
+    <div class="legend-item"><div class="lswatch" style="background:#FF6B6B"></div>⚠️ On Call/TBD</div>
+    <div class="legend-item"><div class="lswatch" style="background:#fafaf3"></div>Weekend</div>
+    <div class="legend-item"><div class="lswatch" style="background:#fff0f3"></div>🌹 Public Holiday</div>
+    <div style="font-size:0.72rem;color:#888;margin-left:8px">Row tint = 5-day block period</div>
+  </div>
+</div>
+
+<!-- ══ PERSONAL ══ -->
+<div class="panel" id="tab-personal">
+  <div class="doc-select-wrap">
+    <label>Select Doctor:</label>
+    <select id="docSel" onchange="renderPersonal()">
+      <option>DR SANDEEP</option><option>DR SHAHID AKTHAR</option>
+      <option>DR SHREYA HUGAR</option><option>DR VEERANNA G M</option>
+      <option>HARIPAL SINGH</option><option>SUDHA SHIVA NAIK</option>
+    </select>
+  </div>
+  <div class="personal-blocks" id="pBlocks"></div>
+  <div class="personal-table-wrap">
+    <table class="ptable">
+      <thead><tr><th>Date</th><th>Day</th><th>Block</th><th>Shift</th><th>Notes</th></tr></thead>
+      <tbody id="personalBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══ FAIRNESS ══ -->
+<div class="panel" id="tab-fairness">
+  <div class="fairness-summary" id="fSummary"></div>
+  <div class="fairness-grid"    id="fGrid"></div>
+</div>
+
+<!-- ══ SWAPS ══ -->
+<div class="panel" id="tab-swaps">
+  <div class="swap-form">
+    <h3>🔄 Log a Duty Swap</h3>
+    <div class="form-grid">
+      <div class="form-group"><label>Date</label><select id="sw_date"></select></div>
+      <div class="form-group"><label>Shift</label>
+        <select id="sw_shift">
+          <option value="">— Select —</option>
+          <option>CASUALTY</option><option>WARD ROUNDS</option>
+          <option>A1</option><option>A2</option><option>NIGHT</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Original Doctor</label>
+        <select id="sw_orig"><option value="">— Select —</option>
+          <option>DR SANDEEP</option><option>DR SHAHID AKTHAR</option>
+          <option>DR SHREYA HUGAR</option><option>DR VEERANNA G M</option>
+          <option>HARIPAL SINGH</option><option>SUDHA SHIVA NAIK</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Replacement Doctor</label>
+        <select id="sw_repl"><option value="">— Select —</option>
+          <option>DR SANDEEP</option><option>DR SHAHID AKTHAR</option>
+          <option>DR SHREYA HUGAR</option><option>DR VEERANNA G M</option>
+          <option>HARIPAL SINGH</option><option>SUDHA SHIVA NAIK</option>
+        </select>
+      </div>
+      <div class="form-group" style="grid-column:1/-1"><label>Reason</label>
+        <textarea id="sw_reason" rows="2" placeholder="Reason..."></textarea>
+      </div>
+    </div>
+    <button class="btn btn-sub" onclick="logSwap()">✓ Log Swap</button>
+  </div>
+  <div class="swap-tbl-wrap">
+    <table class="swap-tbl">
+      <thead><tr><th>#</th><th>Date</th><th>Shift</th><th>Original</th><th>Replacement</th><th>Reason</th><th>Time</th></tr></thead>
+      <tbody id="swapBody"><tr><td colspan="7" class="empty-msg">No swaps logged yet.</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="swapModal">
+  <div class="modal">
+    <h3>🔄 <span id="modalTitle"></span></h3>
+    <div class="form-group"><label>Replacement Doctor</label>
+      <select id="modalRepl"><option value="">— Select —</option>
+        <option>DR SANDEEP</option><option>DR SHAHID AKTHAR</option>
+        <option>DR SHREYA HUGAR</option><option>DR VEERANNA G M</option>
+        <option>HARIPAL SINGH</option><option>SUDHA SHIVA NAIK</option>
+      </select>
+    </div>
+    <div class="form-group" style="margin-top:8px"><label>Reason</label>
+      <textarea id="modalReason" rows="2" placeholder="Reason..."></textarea>
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-ok"     onclick="confirmSwap()">Log Swap</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══ DATA ══════════════════════════════════════════════════════════════════════
+const ROSTER = [
+  {day:1, dow:"Wed",is_ph:false,conflict:true, blk:0,off:["DR SANDEEP","DR VEERANNA G M"],           C:"DR SHAHID AKTHAR",W:"⚠️ ON CALL/TBD",    A1:"DR SHREYA HUGAR",  A2:"SUDHA SHIVA NAIK", N:"HARIPAL SINGH"},
+  {day:2, dow:"Thu",is_ph:false,conflict:false,blk:0,off:[],                                          C:"DR SANDEEP",       W:"DR VEERANNA G M",   A1:"DR SHREYA HUGAR",  A2:"SUDHA SHIVA NAIK", N:"HARIPAL SINGH"},
+  {day:3, dow:"Fri",is_ph:false,conflict:false,blk:0,off:[],                                          C:"DR SANDEEP",       W:"DR VEERANNA G M",   A1:"DR SHREYA HUGAR",  A2:"SUDHA SHIVA NAIK", N:"HARIPAL SINGH"},
+  {day:4, dow:"Sat",is_ph:false,conflict:false,blk:0,off:[],                                          C:"DR SANDEEP",       W:"DR VEERANNA G M",   A1:"DR SHREYA HUGAR",  A2:"SUDHA SHIVA NAIK", N:"HARIPAL SINGH"},
+  {day:5, dow:"Sun",is_ph:false,conflict:false,blk:0,off:["SUDHA SHIVA NAIK"],                        C:"DR SANDEEP",       W:"DR VEERANNA G M",   A1:"DR SHREYA HUGAR",  A2:"DR SHAHID AKTHAR", N:"HARIPAL SINGH"},
+  {day:6, dow:"Mon",is_ph:false,conflict:false,blk:1,off:["SUDHA SHIVA NAIK"],                        C:"HARIPAL SINGH",    W:"DR SANDEEP",        A1:"DR VEERANNA G M",  A2:"DR SHREYA HUGAR",  N:"DR SHAHID AKTHAR"},
+  {day:7, dow:"Tue",is_ph:false,conflict:false,blk:1,off:["DR SANDEEP"],                              C:"HARIPAL SINGH",    W:"SUDHA SHIVA NAIK",  A1:"DR VEERANNA G M",  A2:"DR SHREYA HUGAR",  N:"DR SHAHID AKTHAR"},
+  {day:8, dow:"Wed",is_ph:false,conflict:false,blk:1,off:["DR SHREYA HUGAR"],                         C:"HARIPAL SINGH",    W:"DR SANDEEP",        A1:"DR VEERANNA G M",  A2:"SUDHA SHIVA NAIK", N:"DR SHAHID AKTHAR"},
+  {day:9, dow:"Thu",is_ph:false,conflict:false,blk:1,off:[],                                          C:"HARIPAL SINGH",    W:"DR SANDEEP",        A1:"DR VEERANNA G M",  A2:"DR SHREYA HUGAR",  N:"DR SHAHID AKTHAR"},
+  {day:10,dow:"Fri",is_ph:false,conflict:false,blk:1,off:["DR VEERANNA G M"],                         C:"HARIPAL SINGH",    W:"DR SANDEEP",        A1:"SUDHA SHIVA NAIK", A2:"DR SHREYA HUGAR",  N:"DR SHAHID AKTHAR"},
+  {day:11,dow:"Sat",is_ph:false,conflict:true, blk:2,off:["DR SHAHID AKTHAR","DR VEERANNA G M"],      C:"DR SHREYA HUGAR",  W:"HARIPAL SINGH",     A1:"DR SANDEEP",       A2:"⚠️ ON CALL/TBD",   N:"SUDHA SHIVA NAIK"},
+  {day:12,dow:"Sun",is_ph:false,conflict:true, blk:2,off:["DR SHREYA HUGAR","DR SHAHID AKTHAR"],      C:"⚠️ ON CALL/TBD",   W:"HARIPAL SINGH",     A1:"DR SANDEEP",       A2:"DR VEERANNA G M",  N:"SUDHA SHIVA NAIK"},
+  {day:13,dow:"Mon",is_ph:false,conflict:true, blk:2,off:["DR SHREYA HUGAR","DR SHAHID AKTHAR"],      C:"⚠️ ON CALL/TBD",   W:"HARIPAL SINGH",     A1:"DR SANDEEP",       A2:"DR VEERANNA G M",  N:"SUDHA SHIVA NAIK"},
+  {day:14,dow:"Tue",is_ph:false,conflict:false,blk:2,off:["DR SANDEEP"],                              C:"DR SHAHID AKTHAR", W:"HARIPAL SINGH",     A1:"DR SHREYA HUGAR",  A2:"DR VEERANNA G M",  N:"SUDHA SHIVA NAIK"},
+  {day:15,dow:"Wed",is_ph:false,conflict:false,blk:2,off:["DR SANDEEP"],                              C:"DR SHAHID AKTHAR", W:"HARIPAL SINGH",     A1:"DR SHREYA HUGAR",  A2:"DR VEERANNA G M",  N:"SUDHA SHIVA NAIK"},
+  {day:16,dow:"Thu",is_ph:false,conflict:false,blk:3,off:["DR SANDEEP"],                              C:"SUDHA SHIVA NAIK", W:"DR SHAHID AKTHAR",  A1:"HARIPAL SINGH",    A2:"DR VEERANNA G M",  N:"DR SHREYA HUGAR"},
+  {day:17,dow:"Fri",is_ph:false,conflict:false,blk:3,off:["SUDHA SHIVA NAIK"],                        C:"DR VEERANNA G M",  W:"DR SHAHID AKTHAR",  A1:"HARIPAL SINGH",    A2:"DR SANDEEP",       N:"DR SHREYA HUGAR"},
+  {day:18,dow:"Sat",is_ph:false,conflict:false,blk:3,off:["SUDHA SHIVA NAIK"],                        C:"DR VEERANNA G M",  W:"DR SHAHID AKTHAR",  A1:"HARIPAL SINGH",    A2:"DR SANDEEP",       N:"DR SHREYA HUGAR"},
+  {day:19,dow:"Sun",is_ph:false,conflict:false,blk:3,off:["HARIPAL SINGH"],                           C:"SUDHA SHIVA NAIK", W:"DR SHAHID AKTHAR",  A1:"DR VEERANNA G M",  A2:"DR SANDEEP",       N:"DR SHREYA HUGAR"},
+  {day:20,dow:"Mon",is_ph:false,conflict:false,blk:3,off:[],                                          C:"SUDHA SHIVA NAIK", W:"DR SHAHID AKTHAR",  A1:"HARIPAL SINGH",    A2:"DR SANDEEP",       N:"DR SHREYA HUGAR"},
+  {day:21,dow:"Tue",is_ph:false,conflict:false,blk:4,off:["DR SHREYA HUGAR"],                         C:"DR SANDEEP",       W:"SUDHA SHIVA NAIK",  A1:"DR SHAHID AKTHAR", A2:"HARIPAL SINGH",    N:"DR VEERANNA G M"},
+  {day:22,dow:"Wed",is_ph:false,conflict:false,blk:4,off:[],                                          C:"DR SHREYA HUGAR",  W:"SUDHA SHIVA NAIK",  A1:"DR SHAHID AKTHAR", A2:"HARIPAL SINGH",    N:"DR VEERANNA G M"},
+  {day:23,dow:"Thu",is_ph:false,conflict:false,blk:4,off:[],                                          C:"DR SHREYA HUGAR",  W:"SUDHA SHIVA NAIK",  A1:"DR SHAHID AKTHAR", A2:"HARIPAL SINGH",    N:"DR VEERANNA G M"},
+  {day:24,dow:"Fri",is_ph:false,conflict:false,blk:4,off:["DR SHAHID AKTHAR"],                        C:"DR SHREYA HUGAR",  W:"SUDHA SHIVA NAIK",  A1:"DR SANDEEP",       A2:"HARIPAL SINGH",    N:"DR VEERANNA G M"},
+  {day:25,dow:"Sat",is_ph:false,conflict:false,blk:4,off:["SUDHA SHIVA NAIK"],                        C:"DR SHREYA HUGAR",  W:"DR SANDEEP",        A1:"DR SHAHID AKTHAR", A2:"HARIPAL SINGH",    N:"DR VEERANNA G M"},
+  {day:26,dow:"Sun",is_ph:false,conflict:false,blk:5,off:["DR SHREYA HUGAR"],                         C:"DR VEERANNA G M",  W:"HARIPAL SINGH",     A1:"SUDHA SHIVA NAIK", A2:"DR SHAHID AKTHAR", N:"DR SANDEEP"},
+  {day:27,dow:"Mon",is_ph:false,conflict:false,blk:5,off:["HARIPAL SINGH"],                           C:"DR VEERANNA G M",  W:"DR SHREYA HUGAR",   A1:"SUDHA SHIVA NAIK", A2:"DR SHAHID AKTHAR", N:"DR SANDEEP"},
+  {day:28,dow:"Tue",is_ph:false,conflict:false,blk:5,off:["HARIPAL SINGH"],                           C:"DR VEERANNA G M",  W:"DR SHREYA HUGAR",   A1:"SUDHA SHIVA NAIK", A2:"DR SHAHID AKTHAR", N:"DR SANDEEP"},
+  {day:29,dow:"Wed",is_ph:false,conflict:true, blk:5,off:["HARIPAL SINGH","DR VEERANNA G M"],         C:"⚠️ ON CALL/TBD",   W:"DR SHREYA HUGAR",   A1:"SUDHA SHIVA NAIK", A2:"DR SHAHID AKTHAR", N:"DR SANDEEP"},
+  {day:30,dow:"Thu",is_ph:true, conflict:false,blk:5,off:["DR SHAHID AKTHAR"],                        C:"DR VEERANNA G M",  W:"DR SHREYA HUGAR",   A1:"SUDHA SHIVA NAIK", A2:"HARIPAL SINGH",    N:"DR SANDEEP"},
+];
+
+const COUNTS = {
+  "DR SANDEEP":       {CASUALTY:5,"WARD ROUNDS":5,A1:4,A2:4,N:5,total:23},
+  "DR SHAHID AKTHAR": {CASUALTY:3,"WARD ROUNDS":5,A1:4,A2:5,N:5,total:22},
+  "DR SHREYA HUGAR":  {CASUALTY:5,"WARD ROUNDS":4,A1:7,A2:4,N:5,total:25},
+  "DR VEERANNA G M":  {CASUALTY:6,"WARD ROUNDS":4,A1:5,A2:5,N:5,total:25},
+  "HARIPAL SINGH":    {CASUALTY:5,"WARD ROUNDS":6,A1:4,A2:6,N:5,total:26},
+  "SUDHA SHIVA NAIK": {CASUALTY:3,"WARD ROUNDS":5,A1:6,A2:5,N:5,total:24},
+};
+
+const ROTATION = {
+  "DR SANDEEP":       ["CASUALTY","WARD ROUNDS","A1",         "A2",         "FLEX","N"],
+  "DR SHAHID AKTHAR": ["FLEX",    "N",          "CASUALTY",   "WARD ROUNDS","A1",  "A2"],
+  "DR SHREYA HUGAR":  ["A1",      "A2",         "FLEX",       "N",          "CASUALTY","WARD ROUNDS"],
+  "DR VEERANNA G M":  ["WARD ROUNDS","A1",       "A2",         "FLEX",       "N",   "CASUALTY"],
+  "HARIPAL SINGH":    ["N",       "CASUALTY",   "WARD ROUNDS","A1",         "A2",  "FLEX"],
+  "SUDHA SHIVA NAIK": ["A2",      "FLEX",       "N",          "CASUALTY",   "WARD ROUNDS","A1"],
+};
+
+const DOCTORS = Object.keys(COUNTS);
+const BLK_RANGES = ["Apr 1–5","Apr 6–10","Apr 11–15","Apr 16–20","Apr 21–25","Apr 26–30"];
+const ROLE_COLORS = {N:"#333",CASUALTY:"#b8960a","WARD ROUNDS":"#2d7a2d",A1:"#1a6a9a",A2:"#2a3daa",FLEX:"#888"};
+const SHIFT_CLS = {C:"sc-C",W:"sc-W",A1:"sc-A1",A2:"sc-A2",N:"sc-N"};
+
+let swapLog = [];
+let pending = {};
+
+// ══ INIT ══════════════════════════════════════════════════════════════════════
+window.onload = () => {
+  // Rotation strip
+  const strip = document.getElementById('rotStrip');
+  DOCTORS.forEach(doc => {
+    const div = document.createElement('div');
+    div.className = 'rot-doctor';
+    div.innerHTML = `<h4>${doc}</h4><div class="rot-blocks" id="rb_${doc.replace(/ /g,'_')}"></div>`;
+    strip.appendChild(div);
+    const rb = document.getElementById(`rb_${doc.replace(/ /g,'_')}`);
+    ROTATION[doc].forEach((role, b) => {
+      const sp = document.createElement('span');
+      sp.className = 'rot-blk';
+      sp.style.background = ROLE_COLORS[role]||'#888';
+      sp.title = BLK_RANGES[b];
+      sp.textContent = role === 'WARD ROUNDS' ? 'WD RDS' : role;
+      rb.appendChild(sp);
+    });
+  });
+
+  // Swap date picker
+  const sel = document.getElementById('sw_date');
+  ROSTER.forEach(e => {
+    const o = document.createElement('option');
+    o.value = e.day; o.textContent = `Apr ${String(e.day).padStart(2,'0')} (${e.dow})`;
+    sel.appendChild(o);
+  });
+
+  renderRoster();
+  renderFairness();
+  renderPersonal();
+};
+
+function showTab(id, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  el.classList.add('active');
+  if (id === 'personal') renderPersonal();
+}
+
+// ══ ROSTER ════════════════════════════════════════════════════════════════════
+const BLK_TINTS = ['blk0','blk1','blk2','blk3','blk4','blk5'];
+
+function renderRoster(fDoc='', fShift='', fBlk='') {
+  const tbody = document.getElementById('rosterBody');
+  tbody.innerHTML = '';
+  ROSTER.forEach(e => {
+    let hide = false;
+    if (fBlk !== '' && e.blk !== parseInt(fBlk)) hide = true;
+    if (fDoc && !hide) {
+      const on = ['C','W','A1','A2','N'].some(k => e[k] === fDoc);
+      if (!on && !e.off.includes(fDoc)) hide = true;
+    }
+    if (fShift && !hide) {
+      const k = fShift;
+      if (!e[k] || e[k].includes('⚠️')) hide = true;
+      if (fDoc && e[k] !== fDoc) hide = true;
+    }
+
+    const tr = document.createElement('tr');
+    tr.classList.add(BLK_TINTS[e.blk]);
+    if (e.is_ph) tr.classList.add('ph-day');
+    else if (e.dow==='Sat'||e.dow==='Sun') tr.classList.add('weekend');
+    if (hide) tr.style.display='none';
+
+    const phTag = e.is_ph ? ' 🌹' : '';
+    const cfTag = e.conflict ? '⚠️ 1 TBD' : '';
+    const notes = [e.is_ph?'🌹 PH':'', cfTag].filter(Boolean).join(' | ');
+    const offTxt = e.off.length ? e.off.map(sn).join(', ') : '—';
+
+    const cells = ['C','W','A1','A2','N'].map(k => {
+      const val = e[k];
+      if (!val) return '<td></td>';
+      if (val.includes('⚠️')) return `<td><div class="shift-cell sc-X">${val}</div></td>`;
+      const cls = SHIFT_CLS[k];
+      const hlCls = fDoc && val===fDoc ? ' hl' : '';
+      return `<td><div class="shift-cell ${cls}${hlCls}" onclick="openModal(${e.day},'${k}','${val.replace(/'/g,"\\'")}')">
+        ${sn(val)}</div></td>`;
+    }).join('');
+
+    tr.innerHTML = `
+      <td class="date-cell">Apr ${String(e.day).padStart(2,'0')}${phTag}</td>
+      <td>${e.dow}</td>
+      <td class="blk-cell">Blk ${e.blk}</td>
+      ${cells}
+      <td class="off-cell">${offTxt}</td>
+      <td class="notes-cell">${notes}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function sn(name) {
+  const m={'DR SANDEEP':'DR SANDEEP','DR SHAHID AKTHAR':'DR SHAHID',
+           'DR SHREYA HUGAR':'DR SHREYA','DR VEERANNA G M':'DR VEERANNA',
+           'HARIPAL SINGH':'HARIPAL','SUDHA SHIVA NAIK':'SUDHA'};
+  return m[name]||name;
+}
+function applyFilters() { renderRoster(document.getElementById('fDoc').value, document.getElementById('fShift').value, document.getElementById('fBlk').value); }
+function resetFilters()  { ['fDoc','fShift','fBlk'].forEach(id=>document.getElementById(id).value=''); renderRoster(); }
+
+// ══ PERSONAL ══════════════════════════════════════════════════════════════════
+function renderPersonal() {
+  const doc = document.getElementById('docSel').value;
+  if (!doc) return;
+  const rot = ROTATION[doc];
+
+  // Block badges
+  const pb = document.getElementById('pBlocks');
+  pb.innerHTML = '';
+  rot.forEach((role,b) => {
+    const sp = document.createElement('div');
+    sp.className = 'p-blk';
+    sp.style.background = ROLE_COLORS[role]||'#888';
+    sp.textContent = `${BLK_RANGES[b]}: ${role}`;
+    pb.appendChild(sp);
+  });
+
+  // Table
+  const tbody = document.getElementById('personalBody');
+  tbody.innerHTML = '';
+  ROSTER.forEach(e => {
+    const isOff = e.off.includes(doc);
+    let shiftVal = '';
+    if (isOff) shiftVal = '— Day Off';
+    else if (e.N === doc) shiftVal = '🌙 NIGHT';
+    else if (e.C === doc) shiftVal = '☀️ CASUALTY';
+    else if (e.W === doc) shiftVal = '🏥 WARD ROUNDS';
+    else if (e.A1 === doc) shiftVal = '🕐 A1';
+    else if (e.A2 === doc) shiftVal = '🕒 A2';
+    else shiftVal = '(Flex – stand by)';
+
+    const tr = document.createElement('tr');
+    if (isOff) tr.classList.add('p-off');
+    const role = rot[e.blk];
+    const note = [e.is_ph?'🌹PH':'', e.conflict?'⚠️':''].filter(Boolean).join(' ');
+    const shBg = isOff?'#eee': e.N===doc?'#333': e.C===doc?'#FFD700': e.W===doc?'#90EE90': e.A1===doc?'#ADD8E6': e.A2===doc?'#4169E1':'#f0f0f0';
+    const shCol = (e.A2===doc||e.N===doc) ? '#fff' : '#222';
+    tr.innerHTML = `<td>Apr ${String(e.day).padStart(2,'0')}</td><td>${e.dow}</td>
+      <td style="font-size:0.68rem;color:#888">Blk ${e.blk} (${role})</td>
+      <td><span style="background:${shBg};color:${shCol};border-radius:5px;padding:3px 8px;font-size:0.74rem;font-weight:700">${shiftVal}</span></td>
+      <td style="font-size:0.7rem">${note}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// ══ FAIRNESS ══════════════════════════════════════════════════════════════════
+function renderFairness() {
+  document.getElementById('fSummary').innerHTML = `
+    <div class="stat-box"><div class="sv">5</div><div class="sl">Night shifts each (equal)</div></div>
+    <div class="stat-box"><div class="sv">6</div><div class="sl">Blocks of 5 consecutive days</div></div>
+    <div class="stat-box"><div class="sv">5</div><div class="sl">Conflict days handled</div></div>
+    <div class="stat-box"><div class="sv">1</div><div class="sl">Flex period per doctor</div></div>`;
+
+  const maxS = {};
+  ['CASUALTY','WARD ROUNDS','A1','A2','N'].forEach(s => {
+    maxS[s] = Math.max(...DOCTORS.map(d=>COUNTS[d][s]||0));
+  });
+
+  const grid = document.getElementById('fGrid');
+  grid.innerHTML = '';
+  DOCTORS.forEach(doc => {
+    const rot = ROTATION[doc];
+    const rotStr = rot.map((r,b)=>`<span style="background:${ROLE_COLORS[r]||'#888'};color:#fff;border-radius:3px;padding:1px 5px;font-size:0.65rem;font-weight:700;margin:1px;display:inline-block">${r==='WARD ROUNDS'?'WD':r}</span>`).join('');
+    const bars = [
+      {s:'CASUALTY',bc:'C'},{s:'WARD ROUNDS',bc:'W'},
+      {s:'A1',bc:'A1'},{s:'A2',bc:'A2'},{s:'N',bc:'N'},
+    ].map(({s,bc}) => {
+      const v=COUNTS[doc][s]||0;
+      const pct=maxS[s]>0?Math.round(v/maxS[s]*100):0;
+      const lbl=s==='WARD ROUNDS'?'WD ROUNDS':s;
+      return `<div class="bar-row"><div class="bar-label">${lbl}</div>
+        <div class="bar-track"><div class="bar-fill bar-${bc}" style="width:${pct}%"></div></div>
+        <div class="bar-value">${v}</div></div>`;
+    }).join('');
+    grid.innerHTML += `<div class="doc-card">
+      <h3>${doc}</h3>
+      <div class="doc-rot-info">Rotation: ${rotStr}</div>
+      <div class="shift-bars">${bars}</div>
+      <div class="total-row">Total shifts worked: ${COUNTS[doc].total}</div>
+    </div>`;
+  });
+}
+
+// ══ MODAL ═════════════════════════════════════════════════════════════════════
+function openModal(day,shift,orig) {
+  if (orig.includes('⚠️')) return;
+  pending = {day,shift,orig};
+  document.getElementById('modalTitle').textContent = `Swap Apr ${String(day).padStart(2,'0')} ${shift} (${sn(orig)})`;
+  document.getElementById('modalRepl').value='';
+  document.getElementById('modalReason').value='';
+  document.getElementById('swapModal').classList.add('open');
+}
+function closeModal() { document.getElementById('swapModal').classList.remove('open'); }
+function confirmSwap() {
+  const repl=document.getElementById('modalRepl').value;
+  const rsn=document.getElementById('modalReason').value;
+  if (!repl) { alert('Select a replacement doctor.'); return; }
+  swapLog.unshift({date:`Apr ${String(pending.day).padStart(2,'0')}`,shift:pending.shift,
+    original:pending.orig,replacement:repl,reason:rsn||'—',time:new Date().toLocaleString()});
+  closeModal(); renderSwapTable();
+  document.querySelectorAll('.tab')[3].click();
+}
+
+// ══ SWAP LOG ══════════════════════════════════════════════════════════════════
+function logSwap() {
+  const d=document.getElementById('sw_date').value, sh=document.getElementById('sw_shift').value,
+    og=document.getElementById('sw_orig').value, rp=document.getElementById('sw_repl').value,
+    rs=document.getElementById('sw_reason').value;
+  if (!d||!sh||!og||!rp) { alert('Fill all required fields.'); return; }
+  if (og===rp) { alert('Same doctor selected for both.'); return; }
+  swapLog.unshift({date:`Apr ${String(d).padStart(2,'0')}`,shift:sh,original:og,
+    replacement:rp,reason:rs||'—',time:new Date().toLocaleString()});
+  ['sw_shift','sw_orig','sw_repl','sw_reason'].forEach(id=>document.getElementById(id).value='');
+  renderSwapTable();
+}
+function renderSwapTable() {
+  const tb=document.getElementById('swapBody');
+  if (!swapLog.length){tb.innerHTML='<tr><td colspan="7" class="empty-msg">No swaps logged yet.</td></tr>';return;}
+  tb.innerHTML=swapLog.map((s,i)=>`<tr><td>${swapLog.length-i}</td><td>${s.date}</td>
+    <td>${s.shift}</td><td>${s.original}</td><td>${s.replacement}</td>
+    <td>${s.reason}</td><td style="font-size:.68rem;color:#aaa">${s.time}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>
